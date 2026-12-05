@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "mode": "layered",
+  "width": 1200,
+  "height": 675,
+  "headPivot": {
+    "x": 600,
+    "y": 470
+  },
+  "eyes": {
+    "left": {
+      "x": 507,
+      "y": 317,
+      "sprite": "eye-left.webp",
+      "box": {
+        "x": 384,
+        "y": 198,
+        "w": 213,
+        "h": 202
+      }
+    },
+    "right": {
+      "x": 686,
+      "y": 317,
+      "sprite": "eye-right.webp",
+      "box": {
+        "x": 597,
+        "y": 198,
+        "w": 219,
+        "h": 202
+      }
+    }
+  },
+  "visor": {
+    "x": 384,
+    "y": 198,
+    "w": 432,
+    "h": 202,
+    "r": 62
+  },
+  "antennaTip": {
+    "x": 823,
+    "y": 35
+  }
+}

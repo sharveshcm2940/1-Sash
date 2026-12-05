@@ -1,0 +1,29 @@
+# Netlify / Cloudflare Pages header rules. For other hosts, see docs/seo/deployment.md.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Content-hashed build output: never changes at the same URL.
+/_app/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+
+# Unhashed images: cache for a week, revalidate after.
+/assets/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# HTML and crawler files: always revalidate so updates appear immediately.
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+/sitemap.xml
+  Cache-Control: public, max-age=3600
+/robots.txt
+  Cache-Control: public, max-age=3600
+/llms.txt
+  Cache-Control: public, max-age=3600

@@ -1,0 +1,365 @@
+@import "tailwindcss";
+
+/* Self-hosted Inter (variable, optical sizes) and JetBrains Mono — Latin subsets. SIL OFL 1.1. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin-opsz.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin-ext-opsz.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin-400.woff2") format("woff2");
+}
+
+/*
+ * OneSash tokens. Apple-style neutrals (near-black field, #f5f5f7 text,
+ * #86868b secondary, #161617 tiles) with the robot's orange and amber as
+ * the only accent colours.
+ */
+@theme {
+  --color-ink: #050505;
+  --color-coal: #161617;
+  --color-line: rgb(255 255 255 / 0.12);
+  --color-line-strong: rgb(255 255 255 / 0.2);
+  --color-orange: #c9501c;
+  --color-orange-deep: #b0441a; /* button fill: ≥4.5:1 with paper text */
+  --color-amber: #ffad33;
+  --color-cream: #e9dcc2;
+  --color-paper: #f5f5f7;
+  --color-fog: #a1a1a6;
+  --color-mute: #86868b; /* ≥4.5:1 on ink for small text */
+
+  /* Apple's system face where available (SF Pro on Apple devices), Inter elsewhere. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-inter: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+  body {
+    background: var(--color-ink);
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    font-feature-settings: "ss01", "cv11";
+    overflow-x: clip; /* clip, not hidden: hidden would make body a scroll container and break position: sticky */
+  }
+  /* The robot hero keeps its original type and colours. */
+  #home {
+    --color-paper: #f2eee6;
+    --color-fog: #9d998f;
+    --color-mute: #85817a;
+    font-family: var(--font-inter);
+  }
+  body.is-booting {
+    overflow: hidden;
+  }
+  ::selection {
+    background: var(--color-amber);
+    color: #120800;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 3px;
+  }
+  section[id] {
+    scroll-margin-top: 72px;
+  }
+}
+
+@layer components {
+  /* Display type: Inter at its display optical size, tightly set. */
+  .display {
+    font-weight: 650;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+  }
+  /*
+   * Heading scale (hero excluded). Three steps only, so sections feel related:
+   *   t-display-xl — statement headings and page titles
+   *   t-display    — section headings
+   *   t-display-sm — sub-section headings
+   */
+  /* Section and page headings: Apple-style setting (semibold, gentler tracking). */
+  .display:is(.t-display-xl, .t-display, .t-display-sm) {
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+  }
+  .t-display-xl {
+    font-size: clamp(2.4rem, 5.4vw, 5.5rem);
+  }
+  .t-display {
+    font-size: clamp(2.1rem, 3.9vw, 3.75rem);
+  }
+  .t-display-sm {
+    font-size: clamp(1.8rem, 2.8vw, 2.75rem);
+  }
+  /* Small structural label used to name sections. */
+  .label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--color-fog);
+  }
+}
+
+/* ---------------------------------------------------------------- boot */
+.scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.035) 0px,
+    rgb(255 255 255 / 0.035) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+@keyframes crt-flicker {
+  0%, 100% { opacity: 1; }
+  7% { opacity: 0.86; }
+  9% { opacity: 1; }
+  48% { opacity: 0.94; }
+  50% { opacity: 1; }
+  83% { opacity: 0.9; }
+}
+@keyframes eye-wake {
+  0% { opacity: 0; transform: scaleY(0.04); }
+  30% { opacity: 1; transform: scaleY(0.04); }
+  38% { opacity: 0.3; transform: scaleY(0.5); }
+  46% { opacity: 1; transform: scaleY(0.12); }
+  70%, 100% { opacity: 1; transform: scaleY(1); }
+}
+@keyframes scan-sweep {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(100vh); }
+}
+@keyframes caret {
+  50% { opacity: 0; }
+}
+.crt-flicker { animation: crt-flicker 2.6s steps(1, end) infinite; }
+.eye-wake { animation: eye-wake 1.5s var(--ease-out-expo) both; }
+.scan-sweep { animation: scan-sweep 5s linear infinite; }
+.caret { animation: caret 1s steps(1, end) infinite; }
+
+/* ------------------------------------------------------------ headline */
+.letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.12em);
+  transition:
+    opacity 0.8s var(--ease-out-expo),
+    transform 1s var(--ease-out-expo);
+}
+.is-awake .letter {
+  opacity: 1;
+  transform: none;
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.9s var(--ease-out-expo), transform 0.9s var(--ease-out-expo);
+}
+.is-awake .reveal {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .crt-flicker, .scan-sweep, .caret { animation: none; }
+  .eye-wake { animation-duration: 0.01s; }
+  .letter, .reveal { transition-duration: 0.01s; }
+}
+
+/* ------------------------------------------------------------ text roll */
+.roll {
+  display: inline-flex;
+  overflow: hidden;
+  vertical-align: top;
+  line-height: 1.15;
+}
+.roll-char {
+  position: relative;
+  display: inline-block;
+  transition: transform 0.55s var(--ease-out-expo);
+  transition-delay: calc(var(--i) * 18ms);
+}
+.roll-char::after {
+  content: attr(data-c);
+  position: absolute;
+  left: 0;
+  top: 100%;
+}
+.group:hover .roll-char,
+.group:focus-visible .roll-char {
+  transform: translateY(-100%);
+}
+
+/* outline type for the scroll band */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(242 238 230 / 0.35);
+}
+
+@keyframes live-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.live-dot { animation: live-dot 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .roll-char { transition: none; }
+  .group:hover .roll-char { transform: none; }
+  .live-dot { animation: none; }
+}
+
+/* ------------------------------------------------------------------ faq */
+/* Smooth open/close where supported (Chrome/Edge 131+); instant elsewhere. */
+:root { interpolate-size: allow-keywords; }
+.faq::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition: block-size 0.55s var(--ease-out-expo), content-visibility 0.55s allow-discrete;
+}
+.faq[open]::details-content { block-size: auto; }
+.faq .faq-body { opacity: 0; transform: translateY(-6px); transition: opacity 0.5s ease 0.1s, transform 0.6s var(--ease-out-expo) 0.1s; }
+.faq[open] .faq-body { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .faq::details-content { transition: none; }
+  .faq .faq-body { transition: none; }
+}
+
+/* ------------------------------------------------------------ site fx */
+/* Page wipe: an orange panel covers the page on leave and slides away on arrival. */
+html.wipe-in::after,
+html.wipe-out::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: var(--color-orange);
+  pointer-events: none;
+}
+html.wipe-in::after { animation: wipe-away 0.75s var(--ease-out-expo) 0.1s forwards; }
+html.wipe-out::after { animation: wipe-cover 0.42s cubic-bezier(0.7, 0, 0.84, 0) forwards; }
+@keyframes wipe-away {
+  from { transform: translateY(0); }
+  to { transform: translateY(-100%); }
+}
+@keyframes wipe-cover {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+/* Brand cursor ring */
+.site-cursor {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(255 173 51 / 0.7);
+  border-radius: 999px;
+  transition: opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+  display: grid;
+  place-items: center;
+}
+.site-cursor[data-mode="hover"] { background: rgb(201 80 28 / 0.14); border-color: rgb(255 173 51 / 0.9); }
+.site-cursor[data-mode="text"] { border-color: rgb(255 173 51 / 0.4); }
+.site-cursor-label {
+  font-size: 5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-paper);
+}
+
+/* Section arrival line */
+.sweep::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  background: var(--color-orange);
+  transform: scaleX(0);
+  transform-origin: left;
+  z-index: 2;
+  pointer-events: none;
+}
+.sweep.swept::before {
+  animation: sweep-line 1.6s var(--ease-out-expo) forwards;
+}
+@keyframes sweep-line {
+  0% { transform: scaleX(0); opacity: 1; }
+  60% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+/* Rotating text badge */
+@keyframes hotspot-ring { 0% { transform: scale(0.8); opacity: 0.9; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes marquee-x { to { transform: translateX(-100%); } }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.spin-slow { animation: spin-slow 18s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.wipe-in::after, html.wipe-out::after { display: none; }
+  .sweep::before { display: none; }
+  .spin-slow { animation: none; }
+}
+
+/* home service stage: progress bar on the auto-advancing tab */
+@keyframes stage-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* cost calculator range inputs: thin track, orange fill, round thumb */
+.cost-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+.cost-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, #c9501c var(--pct), rgb(242 238 230 / 0.18) var(--pct));
+}
+.cost-range::-moz-range-track { height: 2px; background: rgb(242 238 230 / 0.18); }
+.cost-range::-moz-range-progress { height: 2px; background: #c9501c; }
+.cost-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -9px;
+  border-radius: 999px;
+  background: #c9501c;
+  border: 3px solid var(--color-ink);
+  box-shadow: 0 0 0 1px #c9501c;
+  transition: transform 0.2s ease;
+}
+.cost-range::-moz-range-thumb { width: 16px; height: 16px; border-radius: 999px; background: #c9501c; border: 3px solid var(--color-ink); }
+.cost-range:active::-webkit-slider-thumb { transform: scale(1.2); }
+.cost-range:focus-visible { outline: 2px solid var(--color-amber); outline-offset: 4px; }
